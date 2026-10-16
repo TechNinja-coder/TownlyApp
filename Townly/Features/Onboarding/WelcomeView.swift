@@ -102,13 +102,6 @@ struct WelcomeView: View {
         isSubmitting = true
         defer { isSubmitting = false }
 
-        let user = UserRecord(
-            email: email.trimmingCharacters(in: .whitespacesAndNewlines),
-            phone: phoneNumber.numericPhone,
-            active: true,
-            name: nil
-        )
-
         do {
             let client = try SupabaseConfiguration.makeClient()
 
@@ -117,6 +110,15 @@ struct WelcomeView: View {
             } catch {
                 _ = try await client.auth.signInAnonymously()
             }
+
+            let session = try await client.auth.session
+            let user = UserRecord(
+                user_id: session.user.id,
+                email: email.trimmingCharacters(in: .whitespacesAndNewlines),
+                phone: phoneNumber.numericPhone.map { String(describing: $0) },
+                active: true,
+                name: nil
+            )
 
             try await client
                 .from("User")
@@ -132,8 +134,9 @@ struct WelcomeView: View {
 }
 
 private struct UserRecord: Encodable {
+    let user_id: UUID
     let email: String
-    let phone: Decimal?
+    let phone: String?
     let active: Bool
     let name: String?
 }

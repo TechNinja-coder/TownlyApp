@@ -1,6 +1,12 @@
 import Foundation
 import Supabase
 
+private struct NoopAuthStorage: AuthLocalStorage {
+    func store(key: String, value: Data) throws {}
+    func retrieve(key: String) throws -> Data? { nil }
+    func remove(key: String) throws {}
+}
+
 enum SupabaseConfiguration {
     static let baseURL = "https://uxbbvpvstlkrchsdbwdw.supabase.co"
     static let key = "sb_publishable_QaKlhSkNag_d1S27QxT5rw_4uFl6sjb"
@@ -21,9 +27,8 @@ enum SupabaseConfiguration {
         return SupabaseClient(
             supabaseURL: url,
             supabaseKey: key,
-            options: .init(
-                db: .init(schema: "public"),
-                auth: .init(emitLocalSessionAsInitialSession: false)
+            options: SupabaseClientOptions(
+                auth: SupabaseClientOptions.AuthOptions(storage: NoopAuthStorage())
             )
         )
     }
