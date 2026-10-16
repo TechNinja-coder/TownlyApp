@@ -27,9 +27,8 @@ struct ContentView: View {
         defer { isRestoringSession = false }
 
         do {
-            let client = try SupabaseConfiguration.makeClient()
-            _ = try await client.auth.session
-            hasEnteredTownly = true
+            _ = try SupabaseConfiguration.makeClient()
+            hasEnteredTownly = false
         } catch {
             hasEnteredTownly = false
         }

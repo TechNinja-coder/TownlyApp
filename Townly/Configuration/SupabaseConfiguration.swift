@@ -23,7 +23,7 @@ enum SupabaseConfiguration {
             supabaseKey: key,
             options: .init(
                 db: .init(schema: "public"),
-                auth: .init(emitLocalSessionAsInitialSession: true)
+                auth: .init(emitLocalSessionAsInitialSession: false)
             )
         )
     }
