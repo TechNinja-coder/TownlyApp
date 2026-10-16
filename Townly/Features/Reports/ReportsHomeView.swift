@@ -26,28 +26,51 @@ struct ReportsHomeView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Your neighborhood")
-                    .font(.largeTitle.weight(.medium))
-                    .foregroundStyle(Color.townlyMutedText)
+        VStack(alignment: .leading, spacing: 22) {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Your neighborhood")
+                        .font(.headline)
+                        .foregroundStyle(Color.townlyMutedText)
 
-                Text("See it. Report it.")
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(Color.townlyNavy)
+                    Text("See it. Report it.")
+                        .font(.largeTitle.bold())
+                        .foregroundStyle(Color.townlyNavy)
+                }
+
+                Spacer()
+
+                ZStack {
+                    Circle()
+                        .fill(Color.townlySky)
+                        .frame(width: 52, height: 52)
+
+                    Image(systemName: "person.crop.circle.fill")
+                        .font(.system(size: 40))
+                        .foregroundStyle(Color.townlyBlue)
+                }
             }
 
-            Spacer()
-
-            VStack(alignment: .trailing, spacing: 4) {
-                Image(systemName: "person.crop.circle.fill")
-                    .font(.system(size: 38))
-                    .foregroundStyle(Color.townlyBlue)
+            HStack(spacing: 12) {
+                Image(systemName: "hand.wave.fill")
+                    .font(.title3)
+                    .foregroundStyle(Color.townlyTeal)
 
                 Text("Welcome \(welcomeName)")
-                    .font(.caption.weight(.medium))
+                    .font(.title3.weight(.semibold))
                     .foregroundStyle(Color.townlyNavy)
             }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                LinearGradient(
+                    colors: [Color.townlySky.opacity(0.9), Color.white],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                ),
+                in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+            )
         }
         .onAppear {
             guard !hasLoadedWelcomeName else { return }
@@ -86,6 +109,7 @@ struct ReportsHomeView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("What needs attention?")
                 .font(.title2.bold())
+                .foregroundStyle(Color.townlyNavy)
 
             Text("Choose a report type and help your city respond faster.")
                 .font(.subheadline)
@@ -157,7 +181,14 @@ private struct ReportCategoryCard: View {
         }
         .frame(maxWidth: .infinity, minHeight: 158, alignment: .leading)
         .padding(16)
-        .background(.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(
+            LinearGradient(
+                colors: [Color.white, Color.townlySky.opacity(0.25)],
+                startPoint: .top,
+                endPoint: .bottom
+            ),
+            in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+        )
         .shadow(color: Color.townlyNavy.opacity(0.08), radius: 14, y: 6)
     }
 }

@@ -14,7 +14,12 @@ struct WelcomeView: View {
 
     var body: some View {
         ZStack {
-            Color.townlyNavy.ignoresSafeArea()
+            LinearGradient(
+                colors: [Color.townlyNavy, Color.townlyTeal.opacity(0.85)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
@@ -36,12 +41,19 @@ struct WelcomeView: View {
 
     private var brandHeader: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Image(systemName: "building.2.crop.circle.fill")
-                .font(.system(size: 54, weight: .medium))
-                .foregroundStyle(Color.townlyMint)
+            ZStack {
+                Circle()
+                    .fill(Color.townlyMint.opacity(0.22))
+                    .frame(width: 76, height: 76)
+
+                Image(systemName: "building.2.crop.circle.fill")
+                    .font(.system(size: 58, weight: .medium))
+                    .foregroundStyle(Color.townlyMint)
+            }
 
             Text("Townly")
                 .font(.system(size: 42, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
 
             Text("A quicker way to care for your neighborhood.")
                 .font(.title3)
@@ -105,7 +117,11 @@ struct WelcomeView: View {
                 .multilineTextAlignment(.center)
         }
         .padding(24)
-        .background(.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(
+            Color.townlyCard,
+            in: RoundedRectangle(cornerRadius: 28, style: .continuous)
+        )
+        .shadow(color: Color.black.opacity(0.08), radius: 18, y: 10)
     }
 
     private func submitSignUp() async {
