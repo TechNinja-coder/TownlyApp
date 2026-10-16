@@ -126,23 +126,55 @@ private struct ReportDraftView: View {
     @Environment(\.dismiss) private var dismiss
 
     let category: ReportCategory
-    @State private var locationDescription = ""
+    @State private var name: String
+    @State private var description = ""
+    @State private var location = ""
+    @State private var isSubmitting = false
+    @State private var errorMessage: String?
+
+    init(category: ReportCategory) {
+        self.category = category
+        _name = State(initialValue: category.title)
+    }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Start your \(category.title.lowercased()) report") {
+                Section("Issue details") {
                     Label(category.subtitle, systemImage: category.symbol)
                         .foregroundStyle(Color.townlyBlue)
 
-                    TextField("Where is it?", text: $locationDescription, axis: .vertical)
-                        .lineLimit(2...4)
+                    TextField("Report name", text: $name)
+                    TextField("Where is it?", text: $location)
+
+                    TextEditor(text: $description)
+                        .frame(minHeight: 120)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                        )
+                }
+
+                if let errorMessage {
+                    Section {
+                        Text(errorMessage)
+                            .foregroundStyle(.red)
+                    }
                 }
 
                 Section {
-                    Button("Continue") {
-                        dismiss()
+                    Button {
+                        Task { await submitReport() }
+                    } label: {
+                        if isSubmitting {
+                            ProgressView()
+                                .frame(maxWidth: .infinity)
+                        } else {
+                            Label("Submit report", systemImage: "paperplane.fill")
+                                .frame(maxWidth: .infinity)
+                        }
                     }
+                    .disabled(isSubmitting)
                     .frame(maxWidth: .infinity)
                     .foregroundStyle(Color.townlyBlue)
                 }
@@ -157,6 +189,64 @@ private struct ReportDraftView: View {
             }
         }
     }
+
+    private func submitReport() async {
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedDescription = description.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedLocation = location.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !trimmedName.isEmpty, !trimmedDescription.isEmpty, !trimmedLocation.isEmpty else {
+            errorMessage = "Please complete the report name, details, and location before submitting."
+            return
+        }
+
+        isSubmitting = true
+        errorMessage = nil
+
+        do {
+            let client = try SupabaseConfiguration.makeClient()
+
+            do {
+                _ = try await client.auth.session
+            } catch {
+                _ = try await client.auth.signInAnonymously()
+            }
+
+            let session = try await client.auth.session
+            let report = ReportRecord(
+                id: UUID(),
+                created_at: ISO8601DateFormatter().string(from: Date()),
+                user_id: session.user.id,
+                name: trimmedName,
+                description: trimmedDescription,
+                location: trimmedLocation,
+                is_resolved: false,
+                resolved_at: nil
+            )
+
+            try await client
+                .from("Reports")
+                .insert(report)
+                .execute()
+
+            dismiss()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+
+        isSubmitting = false
+    }
+}
+
+private struct ReportRecord: Encodable {
+    let id: UUID
+    let created_at: String
+    let user_id: UUID
+    let name: String
+    let description: String
+    let location: String
+    let is_resolved: Bool
+    let resolved_at: String?
 }
 
 #Preview {
