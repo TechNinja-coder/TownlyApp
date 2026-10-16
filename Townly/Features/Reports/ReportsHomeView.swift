@@ -3,6 +3,7 @@ import Supabase
 
 struct ReportsHomeView: View {
     @State private var selectedCategory: ReportCategory?
+    @State private var welcomeName = "there"
 
     var body: some View {
         NavigationStack {
@@ -37,9 +38,40 @@ struct ReportsHomeView: View {
 
             Spacer()
 
-            Image(systemName: "person.crop.circle.fill")
-                .font(.system(size: 38))
-                .foregroundStyle(Color.townlyBlue)
+            VStack(alignment: .trailing, spacing: 4) {
+                Image(systemName: "person.crop.circle.fill")
+                    .font(.system(size: 38))
+                    .foregroundStyle(Color.townlyBlue)
+
+                Text("Welcome \(welcomeName)")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(Color.townlyNavy)
+            }
+        }
+        .task {
+            await loadWelcomeName()
+        }
+    }
+
+    private func loadWelcomeName() async {
+        do {
+            let client = try SupabaseConfiguration.makeClient()
+            let session = try await client.auth.session
+
+            let profile: [UserProfile] = try await client
+                .from("User")
+                .select()
+                .eq("user_id", session.user.id)
+                .execute()
+                .value
+
+            if let firstProfile = profile.first,
+               let savedName = firstProfile.name,
+               !savedName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                welcomeName = savedName
+            }
+        } catch {
+            welcomeName = "there"
         }
     }
 

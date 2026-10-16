@@ -1,26 +1,23 @@
 import Foundation
 import Supabase
 
-private final class MemoryAuthStorage: AuthLocalStorage {
-    private let lock = NSLock()
-    private var values: [String: Data] = [:]
+private final class UserDefaultsAuthStorage: AuthLocalStorage {
+    private let suiteName = "TownlySupabaseAuth"
+
+    private var defaults: UserDefaults {
+        UserDefaults(suiteName: suiteName) ?? .standard
+    }
 
     func store(key: String, value: Data) throws {
-        lock.lock()
-        defer { lock.unlock() }
-        values[key] = value
+        defaults.set(value, forKey: key)
     }
 
     func retrieve(key: String) throws -> Data? {
-        lock.lock()
-        defer { lock.unlock() }
-        return values[key]
+        defaults.data(forKey: key)
     }
 
     func remove(key: String) throws {
-        lock.lock()
-        defer { lock.unlock() }
-        values.removeValue(forKey: key)
+        defaults.removeObject(forKey: key)
     }
 }
 
@@ -45,7 +42,7 @@ enum SupabaseConfiguration {
             supabaseURL: url,
             supabaseKey: key,
             options: SupabaseClientOptions(
-                auth: SupabaseClientOptions.AuthOptions(storage: MemoryAuthStorage())
+                auth: SupabaseClientOptions.AuthOptions(storage: UserDefaultsAuthStorage())
             )
         )
     }

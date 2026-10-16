@@ -3,6 +3,7 @@ import Supabase
 
 struct WelcomeView: View {
     @State private var email = ""
+    @State private var name = ""
     @State private var phoneNumber = ""
     @State private var hasAgreedToConsent = false
     @State private var isSubmitting = false
@@ -62,6 +63,10 @@ struct WelcomeView: View {
                 .textContentType(.emailAddress)
                 .townlyField(symbol: "envelope")
 
+            TextField("Full name", text: $name)
+                .textContentType(.name)
+                .townlyField(symbol: "person.fill")
+
             TextField("Phone number (optional)", text: $phoneNumber)
                 .textContentType(.telephoneNumber)
                 .townlyField(symbol: "phone")
@@ -86,7 +91,12 @@ struct WelcomeView: View {
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(TownlyPrimaryButtonStyle())
-            .disabled(isSubmitting || email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !hasAgreedToConsent)
+            .disabled(
+                isSubmitting ||
+                email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+                name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+                !hasAgreedToConsent
+            )
 
             Text("Your details are saved before you continue to reporting.")
                 .font(.caption)
@@ -112,12 +122,15 @@ struct WelcomeView: View {
             }
 
             let session = try await client.auth.session
+            let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+
             let user = UserRecord(
                 user_id: session.user.id,
-                email: email.trimmingCharacters(in: .whitespacesAndNewlines),
+                email: trimmedEmail,
                 phone: phoneNumber.numericPhone.map { String(describing: $0) },
                 active: true,
-                name: nil
+                name: trimmedName
             )
 
             try await client
