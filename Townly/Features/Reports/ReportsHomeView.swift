@@ -1,4 +1,5 @@
 import SwiftUI
+import Supabase
 
 struct ReportsHomeView: View {
     @State private var selectedCategory: ReportCategory?
