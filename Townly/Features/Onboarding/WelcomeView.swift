@@ -1,9 +1,13 @@
 import SwiftUI
+import Supabase
 
 struct WelcomeView: View {
     @State private var email = ""
     @State private var phoneNumber = ""
     @State private var hasAgreedToConsent = false
+    @State private var isSubmitting = false
+    @State private var errorMessage = ""
+    @State private var showsError = false
 
     let continueToReports: () -> Void
 
@@ -21,6 +25,11 @@ struct WelcomeView: View {
                 }
                 .padding(.horizontal, 24)
             }
+        }
+        .alert("Unable to continue", isPresented: $showsError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorMessage)
         }
     }
 
@@ -50,9 +59,11 @@ struct WelcomeView: View {
                 .foregroundStyle(Color.townlyMutedText)
 
             TextField("Email address", text: $email)
+                .textContentType(.emailAddress)
                 .townlyField(symbol: "envelope")
 
             TextField("Phone number (optional)", text: $phoneNumber)
+                .textContentType(.telephoneNumber)
                 .townlyField(symbol: "phone")
 
             Toggle(isOn: $hasAgreedToConsent) {
@@ -63,13 +74,21 @@ struct WelcomeView: View {
             .toggleStyle(.checkbox)
             .tint(Color.townlyBlue)
 
-            Button(action: continueToReports) {
-                Label("Continue with email", systemImage: "arrow.right")
-                    .frame(maxWidth: .infinity)
+            Button {
+                Task {
+                    await submitSignUp()
+                }
+            } label: {
+                Label(
+                    isSubmitting ? "Saving…" : "Continue with email",
+                    systemImage: isSubmitting ? "hourglass" : "arrow.right"
+                )
+                .frame(maxWidth: .infinity)
             }
             .buttonStyle(TownlyPrimaryButtonStyle())
+            .disabled(isSubmitting || email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !hasAgreedToConsent)
 
-            Text("For now, this takes you straight to reporting—no sign-in or verification required.")
+            Text("Your details are saved before you continue to reporting.")
                 .font(.caption)
                 .foregroundStyle(Color.townlyMutedText)
                 .frame(maxWidth: .infinity)
@@ -77,6 +96,52 @@ struct WelcomeView: View {
         }
         .padding(24)
         .background(.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
+    private func submitSignUp() async {
+        isSubmitting = true
+        defer { isSubmitting = false }
+
+        let user = UserRecord(
+            email: email.trimmingCharacters(in: .whitespacesAndNewlines),
+            phone: phoneNumber.numericPhone,
+            active: true,
+            name: nil
+        )
+
+        do {
+            let client = try SupabaseConfiguration.makeClient()
+
+            do {
+                _ = try await client.auth.session
+            } catch {
+                _ = try await client.auth.signInAnonymously()
+            }
+
+            try await client
+                .from("User")
+                .insert(user)
+                .execute()
+
+            continueToReports()
+        } catch {
+            errorMessage = error.localizedDescription
+            showsError = true
+        }
+    }
+}
+
+private struct UserRecord: Encodable {
+    let email: String
+    let phone: Decimal?
+    let active: Bool
+    let name: String?
+}
+
+private extension String {
+    var numericPhone: Decimal? {
+        let digits = filter(\.isWholeNumber)
+        return Decimal(string: digits, locale: Locale(identifier: "en_US_POSIX"))
     }
 }
 

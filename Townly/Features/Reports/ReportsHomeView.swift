@@ -26,7 +26,7 @@ struct ReportsHomeView: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Your neighborhood")
-                    .font(.subheadline.weight(.medium))
+                    .font(.largeTitle.weight(.medium))
                     .foregroundStyle(Color.townlyMutedText)
 
                 Text("See it. Report it.")
@@ -131,7 +131,7 @@ private struct ReportDraftView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Start your (category.title.lowercased()) report") {
+                Section("Start your \(category.title.lowercased()) report") {
                     Label(category.subtitle, systemImage: category.symbol)
                         .foregroundStyle(Color.townlyBlue)
 
