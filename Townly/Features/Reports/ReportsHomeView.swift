@@ -65,7 +65,7 @@ struct ReportsHomeView: View {
             let profile: [UserProfile] = try await client
                 .from("User")
                 .select()
-                .eq("user_id", session.user.id)
+                .eq("user_id", value: session.user.id)
                 .execute()
                 .value
 
@@ -289,6 +289,11 @@ private struct ReportDraftView: View {
 
         isSubmitting = false
     }
+}
+
+private struct UserProfile: Decodable {
+    let user_id: UUID
+    let name: String?
 }
 
 private struct ReportUserProfile: Encodable {
