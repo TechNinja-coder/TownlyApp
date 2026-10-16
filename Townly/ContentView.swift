@@ -13,7 +13,7 @@ struct ContentView: View {
                 ReportsHomeView()
             } else {
                 WelcomeView {
-                    hasEnteredTownly = true
+                    completeOnboarding()
                 }
             }
         }
@@ -23,12 +23,18 @@ struct ContentView: View {
     }
 
     @MainActor
+    private func completeOnboarding() {
+        hasEnteredTownly = true
+    }
+
+    @MainActor
     private func restoreSession() async {
         defer { isRestoringSession = false }
 
         do {
-            _ = try SupabaseConfiguration.makeClient()
-            hasEnteredTownly = false
+            let client = try SupabaseConfiguration.makeClient()
+            _ = try await client.auth.session
+            hasEnteredTownly = true
         } catch {
             hasEnteredTownly = false
         }

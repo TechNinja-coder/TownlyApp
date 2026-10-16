@@ -122,7 +122,7 @@ struct WelcomeView: View {
 
             try await client
                 .from("User")
-                .insert(user)
+                .upsert(user, onConflict: "user_id")
                 .execute()
 
             continueToReports()
