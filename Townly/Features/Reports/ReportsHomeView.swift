@@ -4,6 +4,7 @@ import Supabase
 struct ReportsHomeView: View {
     @State private var selectedCategory: ReportCategory?
     @State private var welcomeName = "there"
+    @State private var hasLoadedWelcomeName = false
 
     var body: some View {
         NavigationStack {
@@ -48,8 +49,11 @@ struct ReportsHomeView: View {
                     .foregroundStyle(Color.townlyNavy)
             }
         }
-        .task {
-            await loadWelcomeName()
+        .onAppear {
+            guard !hasLoadedWelcomeName else { return }
+            Task {
+                await loadWelcomeName()
+            }
         }
     }
 
@@ -68,11 +72,14 @@ struct ReportsHomeView: View {
             if let firstProfile = profile.first,
                let savedName = firstProfile.name,
                !savedName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                welcomeName = savedName
+                let cleanedName = savedName.trimmingCharacters(in: .whitespacesAndNewlines)
+                welcomeName = String(cleanedName.split(separator: " ").first ?? Substring(cleanedName))
             }
         } catch {
             welcomeName = "there"
         }
+
+        hasLoadedWelcomeName = true
     }
 
     private var reportPrompt: some View {
