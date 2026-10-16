@@ -214,6 +214,19 @@ private struct ReportDraftView: View {
             }
 
             let session = try await client.auth.session
+            let profile = ReportUserProfile(
+                user_id: session.user.id,
+                email: session.user.email ?? "\(session.user.id)@anonymous.local",
+                phone: nil,
+                active: true,
+                name: nil
+            )
+
+            try await client
+                .from("User")
+                .upsert(profile, onConflict: "user_id")
+                .execute()
+
             let report = ReportRecord(
                 id: UUID(),
                 created_at: ISO8601DateFormatter().string(from: Date()),
@@ -237,6 +250,14 @@ private struct ReportDraftView: View {
 
         isSubmitting = false
     }
+}
+
+private struct ReportUserProfile: Encodable {
+    let user_id: UUID
+    let email: String
+    let phone: String?
+    let active: Bool
+    let name: String?
 }
 
 private struct ReportRecord: Encodable {
