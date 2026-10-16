@@ -1,10 +1,27 @@
 import Foundation
 import Supabase
 
-private struct NoopAuthStorage: AuthLocalStorage {
-    func store(key: String, value: Data) throws {}
-    func retrieve(key: String) throws -> Data? { nil }
-    func remove(key: String) throws {}
+private final class MemoryAuthStorage: AuthLocalStorage {
+    private let lock = NSLock()
+    private var values: [String: Data] = [:]
+
+    func store(key: String, value: Data) throws {
+        lock.lock()
+        defer { lock.unlock() }
+        values[key] = value
+    }
+
+    func retrieve(key: String) throws -> Data? {
+        lock.lock()
+        defer { lock.unlock() }
+        return values[key]
+    }
+
+    func remove(key: String) throws {
+        lock.lock()
+        defer { lock.unlock() }
+        values.removeValue(forKey: key)
+    }
 }
 
 enum SupabaseConfiguration {
@@ -28,7 +45,7 @@ enum SupabaseConfiguration {
             supabaseURL: url,
             supabaseKey: key,
             options: SupabaseClientOptions(
-                auth: SupabaseClientOptions.AuthOptions(storage: NoopAuthStorage())
+                auth: SupabaseClientOptions.AuthOptions(storage: MemoryAuthStorage())
             )
         )
     }
