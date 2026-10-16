@@ -42,7 +42,10 @@ enum SupabaseConfiguration {
             supabaseURL: url,
             supabaseKey: key,
             options: SupabaseClientOptions(
-                auth: SupabaseClientOptions.AuthOptions(storage: UserDefaultsAuthStorage())
+                auth: SupabaseClientOptions.AuthOptions(
+                    storage: UserDefaultsAuthStorage(),
+                    emitLocalSessionAsInitialSession: true
+                )
             )
         )
     }
