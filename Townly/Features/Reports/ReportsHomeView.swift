@@ -283,7 +283,7 @@ private struct ReportDraftView: View {
                 submitBar
             }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Close", systemImage: "xmark") {
                         dismiss()
                     }
