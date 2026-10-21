@@ -20,7 +20,8 @@ struct ReportsHomeView: View {
             .background(Color.townlyBackground)
             .sheet(item: $selectedCategory) { category in
                 ReportDraftView(category: category)
-                    .presentationDetents([.medium])
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
             }
         }
     }
@@ -202,6 +203,13 @@ private struct ReportDraftView: View {
     @State private var location = ""
     @State private var isSubmitting = false
     @State private var errorMessage: String?
+    @FocusState private var focusedField: ReportField?
+
+    private enum ReportField: Hashable {
+        case name
+        case location
+        case description
+    }
 
     init(category: ReportCategory) {
         self.category = category
@@ -210,54 +218,185 @@ private struct ReportDraftView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Issue details") {
-                    Label(category.subtitle, systemImage: category.symbol)
-                        .foregroundStyle(Color.townlyBlue)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 26) {
+                    reportHeader
 
-                    TextField("Report name", text: $name)
-                    TextField("Where is it?", text: $location)
+                    VStack(alignment: .leading, spacing: 18) {
+                        fieldLabel("Report title")
+                        TextField("Give the issue a short name", text: $name)
+                            .textInputAutocapitalization(.sentences)
+                            .submitLabel(.next)
+                            .focused($focusedField, equals: .name)
+                            .onSubmit { focusedField = .location }
+                            .reportInputStyle(symbol: "text.alignleft")
 
-                    TextEditor(text: $description)
-                        .frame(minHeight: 120)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 10)
-                                .stroke(Color.gray.opacity(0.2), lineWidth: 1)
-                        )
-                }
+                        fieldLabel("Location")
+                        TextField(locationPrompt, text: $location, axis: .vertical)
+                            .lineLimit(1...3)
+                            .textInputAutocapitalization(.words)
+                            .submitLabel(.next)
+                            .focused($focusedField, equals: .location)
+                            .onSubmit { focusedField = .description }
+                            .reportInputStyle(symbol: "mappin.and.ellipse")
 
-                if let errorMessage {
-                    Section {
-                        Text(errorMessage)
-                            .foregroundStyle(.red)
-                    }
-                }
+                        fieldLabel("What happened?")
+                        ZStack(alignment: .topLeading) {
+                            if description.isEmpty {
+                                Text(descriptionPrompt)
+                                    .font(.body)
+                                    .foregroundStyle(Color.townlyMutedText.opacity(0.72))
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 16)
+                                    .allowsHitTesting(false)
+                            }
 
-                Section {
-                    Button {
-                        Task { await submitReport() }
-                    } label: {
-                        if isSubmitting {
-                            ProgressView()
-                                .frame(maxWidth: .infinity)
-                        } else {
-                            Label("Submit report", systemImage: "paperplane.fill")
-                                .frame(maxWidth: .infinity)
+                            TextEditor(text: $description)
+                                .font(.body)
+                                .scrollContentBackground(.hidden)
+                                .padding(.horizontal, 9)
+                                .padding(.vertical, 8)
+                                .frame(minHeight: 132)
+                                .focused($focusedField, equals: .description)
+                        }
+                        .background(.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .stroke(Color.townlyNavy.opacity(0.10), lineWidth: 1)
                         }
                     }
-                    .disabled(isSubmitting)
-                    .frame(maxWidth: .infinity)
-                    .foregroundStyle(Color.townlyBlue)
-                }
-            }
-            .navigationTitle("New report")
-            .toolbar {
-                ToolbarItem(placement: .automatic) {
-                    Button("Cancel") {
-                        dismiss()
+
+                    if let errorMessage {
+                        Text(errorMessage)
+                            .font(.subheadline)
+                            .foregroundStyle(.red)
+                            .padding(14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                     }
                 }
+                .padding(.horizontal, 22)
+                .padding(.top, 12)
+                .padding(.bottom, 24)
             }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Color.townlyBackground)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                submitBar
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Close", systemImage: "xmark") {
+                        dismiss()
+                    }
+                    .labelStyle(.iconOnly)
+                    .tint(Color.townlyMutedText)
+                    .accessibilityLabel("Close report form")
+                }
+
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { focusedField = nil }
+                }
+            }
+            .toolbarTitleDisplayMode(.inline)
+            .navigationTitle("New report")
+        }
+    }
+
+    private var reportHeader: some View {
+        HStack(alignment: .top, spacing: 16) {
+            Image(systemName: category.symbol)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(Color.townlyBlue)
+                .frame(width: 54, height: 54)
+                .background(Color.townlySky, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 5) {
+                Text(category.title)
+                    .font(.title2.bold())
+                    .foregroundStyle(Color.townlyNavy)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text(category.subtitle)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.townlyMutedText)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var submitBar: some View {
+        Button {
+            Task { await submitReport() }
+        } label: {
+            HStack(spacing: 10) {
+                if isSubmitting {
+                    ProgressView().tint(.white)
+                    Text("Submitting…")
+                } else {
+                    Text("Submit report")
+                    Image(systemName: "arrow.right")
+                }
+            }
+            .font(.headline)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .frame(height: 54)
+            .background(
+                LinearGradient(
+                    colors: [Color.townlyBlue, Color.townlyTeal],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                ),
+                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+            )
+        }
+        .disabled(isSubmitting)
+        .accessibilityHint("Saves this report for your neighborhood")
+        .padding(.horizontal, 22)
+        .padding(.top, 14)
+        .padding(.bottom, 10)
+        .background(.regularMaterial)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(Color.townlyNavy.opacity(0.08))
+                .frame(height: 1)
+        }
+    }
+
+    private func fieldLabel(_ title: String) -> some View {
+        HStack(spacing: 4) {
+            Text(title)
+                .foregroundStyle(Color.townlyNavy)
+            Text("Required")
+                .font(.caption)
+                .foregroundStyle(Color.townlyMutedText)
+        }
+        .font(.subheadline.weight(.semibold))
+        .padding(.top, 4)
+    }
+
+    private var locationPrompt: String {
+        switch category.id {
+        case "signal": "Street or intersection near the signal"
+        case "animal": "Street, park, or nearby landmark"
+        case "sidewalk": "Street address or nearby intersection"
+        default: "Street address, intersection, or landmark"
+        }
+    }
+
+    private var descriptionPrompt: String {
+        switch category.id {
+        case "pothole": "Describe its size, position, and any safety concern..."
+        case "signal": "Which signal is affected? Is it out, damaged, or showing the wrong light?"
+        case "trash": "What needs clearing, and how much is there?"
+        case "animal": "Describe the animal and where it was seen."
+        case "sidewalk": "Describe the obstruction or damage and who may be affected."
+        case "lighting": "Is the light out, flickering, or damaged? Add any safety details."
+        default: "Share the details that will help the city respond."
         }
     }
 
@@ -319,6 +458,26 @@ private struct ReportDraftView: View {
         }
 
         isSubmitting = false
+    }
+}
+
+private extension View {
+    func reportInputStyle(symbol: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol)
+                .foregroundStyle(Color.townlyBlue)
+                .frame(width: 20)
+
+            self
+        }
+        .font(.body)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 13)
+        .background(.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Color.townlyNavy.opacity(0.10), lineWidth: 1)
+        }
     }
 }
 
