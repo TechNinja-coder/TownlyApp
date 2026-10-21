@@ -225,7 +225,6 @@ private struct ReportDraftView: View {
                     VStack(alignment: .leading, spacing: 18) {
                         fieldLabel("Report title")
                         TextField("Give the issue a short name", text: $name)
-                            .textInputAutocapitalization(.sentences)
                             .submitLabel(.next)
                             .focused($focusedField, equals: .name)
                             .onSubmit { focusedField = .location }
@@ -234,7 +233,6 @@ private struct ReportDraftView: View {
                         fieldLabel("Location")
                         TextField(locationPrompt, text: $location, axis: .vertical)
                             .lineLimit(1...3)
-                            .textInputAutocapitalization(.words)
                             .submitLabel(.next)
                             .focused($focusedField, equals: .location)
                             .onSubmit { focusedField = .description }
