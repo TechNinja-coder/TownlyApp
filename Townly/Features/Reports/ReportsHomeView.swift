@@ -65,11 +65,7 @@ struct ReportsHomeView: View {
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                LinearGradient(
-                    colors: [Color.townlySky.opacity(0.9), Color.white],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                ),
+                Color.townlySky,
                 in: RoundedRectangle(cornerRadius: 18, style: .continuous)
             )
         }
@@ -183,11 +179,7 @@ private struct ReportCategoryCard: View {
         .frame(maxWidth: .infinity, minHeight: 158, alignment: .leading)
         .padding(16)
         .background(
-            LinearGradient(
-                colors: [Color.white, Color.townlySky.opacity(0.25)],
-                startPoint: .top,
-                endPoint: .bottom
-            ),
+            Color.white,
             in: RoundedRectangle(cornerRadius: 22, style: .continuous)
         )
         .shadow(color: Color.townlyNavy.opacity(0.08), radius: 14, y: 6)
@@ -251,6 +243,7 @@ private struct ReportDraftView: View {
 
                             TextEditor(text: $description)
                                 .font(.body)
+                                .foregroundStyle(Color.townlyNavy)
                                 .scrollContentBackground(.hidden)
                                 .padding(.horizontal, 9)
                                 .padding(.vertical, 8)
@@ -344,11 +337,7 @@ private struct ReportDraftView: View {
             .frame(maxWidth: .infinity)
             .frame(height: 54)
             .background(
-                LinearGradient(
-                    colors: [Color.townlyBlue, Color.townlyTeal],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                ),
+                Color.townlyBlue,
                 in: RoundedRectangle(cornerRadius: 12, style: .continuous)
             )
         }
@@ -467,6 +456,7 @@ private extension View {
                 .frame(width: 20)
 
             self
+                .foregroundStyle(Color.townlyNavy)
         }
         .font(.body)
         .padding(.horizontal, 14)

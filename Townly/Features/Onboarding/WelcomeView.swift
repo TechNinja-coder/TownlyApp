@@ -14,11 +14,7 @@ struct WelcomeView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color.townlyNavy, Color.townlyTeal.opacity(0.85)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
+            Color.townlyNavy
             .ignoresSafeArea()
 
             ScrollView {
@@ -185,6 +181,7 @@ private extension View {
                 .frame(width: 18)
 
             self
+                .foregroundStyle(Color.townlyNavy)
         }
         .padding(16)
         .background(Color.townlyBackground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))

@@ -21,17 +21,9 @@ struct TownlyPrimaryButtonStyle: ButtonStyle {
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity)
             .background(
-                ZStack {
-                    LinearGradient(
-                        colors: [Color.townlyBlue, Color.townlyTeal],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-
-                    if configuration.isPressed {
-                        Color.black.opacity(0.08)
-                    }
-                }
+                configuration.isPressed
+                    ? Color.townlyBlue.opacity(0.92)
+                    : Color.townlyBlue
             )
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .shadow(color: Color.townlyBlue.opacity(0.24), radius: 12, y: 8)
