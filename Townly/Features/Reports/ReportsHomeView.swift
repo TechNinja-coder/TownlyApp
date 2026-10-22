@@ -392,8 +392,15 @@ private struct ReportDraftView: View {
         let trimmedDescription = description.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedLocation = location.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        guard !trimmedName.isEmpty, !trimmedDescription.isEmpty, !trimmedLocation.isEmpty else {
-            errorMessage = "Please complete the report name, details, and location before submitting."
+        let missingFields = [
+            (trimmedName.isEmpty, "report title", ReportField.name),
+            (trimmedLocation.isEmpty, "location", ReportField.location),
+            (trimmedDescription.isEmpty, "details", ReportField.description)
+        ].filter { $0.0 }
+
+        guard missingFields.isEmpty else {
+            errorMessage = "Please complete: \(missingFields.map { $0.1 }.joined(separator: ", "))."
+            focusedField = missingFields.first?.2
             return
         }
 
