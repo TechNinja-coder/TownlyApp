@@ -3,3 +3,6 @@ DerivedData/
 build/
 xcuserdata/
 *.xcuserstate
+BuildConfig/Supabase.local.xcconfig
+**/TownlyDashboard/node_modules/**
+**/TownlyDashboard/.next/**

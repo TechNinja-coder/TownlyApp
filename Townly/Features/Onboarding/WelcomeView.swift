@@ -84,7 +84,7 @@ struct WelcomeView: View {
                     .font(.footnote)
                     .foregroundStyle(Color.townlyMutedText)
             }
-            .toggleStyle(.checkbox)
+            .toggleStyle(.automatic)
             .tint(Color.townlyBlue)
 
             Button {
